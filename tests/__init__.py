@@ -1,0 +1,1 @@
+"""OpenPlotter Settings regression tests."""
