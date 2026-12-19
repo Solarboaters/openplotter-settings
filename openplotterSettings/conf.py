@@ -29,9 +29,6 @@ class Conf:
 				self.user = pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name
 		self.home = '/home/'+self.user
 
-		self.data_conf = configparser.ConfigParser()
-
-
 		self.conf_folder = self.home+'/.openplotter'
 		if not os.path.exists(self.conf_folder):
 			print('creating configuration directory', self.conf_folder)
@@ -46,15 +43,29 @@ class Conf:
 		self.read()
 
 	def read(self):
-		self.data_conf.clear()
-		self.data_conf.read(self.conf_file)
+		# Only replace the previous settings after a complete reload.
+		data = configparser.ConfigParser()
+		try:
+			configfile = open(self.conf_file)
+		except FileNotFoundError:
+			pass
+		else:
+			with configfile:
+				data.read_file(configfile)
+		self.data_conf = data
 
 	def write(self):
 		with open(self.conf_file, 'w') as configfile:
 			self.data_conf.write(configfile)
 
 	def get(self, section, item):
-		self.read()
+		try:
+			self.read()
+		except OSError:
+			# Never create a missing setting from a stale copy.
+			if self.data_conf.has_option(section, item):
+				return self.data_conf.get(section, item)
+			raise
 		write = False
 		if not self.data_conf.has_section(section):
 			self.data_conf.add_section(section)
