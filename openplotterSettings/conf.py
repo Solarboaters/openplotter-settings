@@ -18,6 +18,9 @@
 import os, configparser
 from .version import *
 
+def _new_parser():
+	return configparser.ConfigParser()
+
 class Conf:
 	def __init__(self):
 		self.user = os.environ.get('USER')
@@ -44,7 +47,7 @@ class Conf:
 
 	def read(self):
 		# Only replace the previous settings after a complete reload.
-		data = configparser.ConfigParser()
+		data = _new_parser()
 		try:
 			configfile = open(self.conf_file)
 		except FileNotFoundError:
