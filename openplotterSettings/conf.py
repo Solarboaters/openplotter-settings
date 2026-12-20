@@ -18,6 +18,9 @@
 import os, configparser
 from .version import *
 
+def _new_parser():
+	return configparser.ConfigParser()
+
 class Conf:
 	def __init__(self):
 		self.user = os.environ.get('USER')
@@ -29,7 +32,7 @@ class Conf:
 				self.user = pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name
 		self.home = '/home/'+self.user
 
-		self.data_conf = configparser.ConfigParser()
+		self.data_conf = _new_parser()
 
 
 		self.conf_folder = self.home+'/.openplotter'
